@@ -82,6 +82,34 @@ section, footer { position: relative; }
 .market[hidden] { display: none; }
 .market:hover span:first-child { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--brass); }
 
+/* The entrance: see src/entrance.js */
+.waiting { display: none; }
+.hero h1 span { display: inline-block; }
+.enter .hero-pin { background: var(--plaster) url(../img/plaster.webp) center/cover; }
+.enter .room, .enter .top, .enter .hero-copy > *, .enter .market { opacity: 0; }
+.enter:not(.go) .waiting { display: block; position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px; color: var(--burgundy); opacity: 0; animation: show .5s .8s forwards, turn 5s linear infinite; }
+.go .enter-empty { animation: show .5s forwards; }
+.go picture .room { animation: show .25s 1.17s forwards; }
+.enter-bag { -webkit-mask-size: cover; mask-size: cover; }
+.go .enter-bag { opacity: 1; will-change: transform; animation: set-down .95s .5s both; }
+.go .hero-copy > *, .go .top, .go .market { animation: show .6s 1.25s forwards; }
+.go .hero-copy h1 { opacity: 1; animation: none; }
+.go .hero h1 span { animation: word .55s both cubic-bezier(.2, .8, .3, 1); }
+.go .hero h1 span:nth-child(1) { animation-delay: .55s; }
+.go .hero h1 span:nth-child(2) { animation-delay: .67s; }
+.go .hero h1 span:nth-child(3) { animation-delay: .79s; }
+.go .hero h1 span:nth-child(4) { animation-delay: .91s; }
+@keyframes show { to { opacity: 1; } }
+@keyframes turn { to { transform: rotate(1turn); } }
+@keyframes word { from { opacity: 0; transform: translateY(-.55em) rotate(-2deg); } }
+@keyframes set-down {
+  0% { transform: translateY(-100%) rotate(-5deg); animation-timing-function: cubic-bezier(.4, .1, .75, .65); }
+  68% { transform: none; animation-timing-function: ease-out; }
+  78% { transform: scale(1.004, .986); animation-timing-function: ease-in-out; }
+  91% { transform: scale(1, 1.003); }
+  100% { transform: none; }
+}
+
 /* What we sell: the wall stays, only the scoop changes */
 .worlds { height: 860vh; }
 .worlds-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--plaster) url(../img/plaster.webp) center/cover; }
@@ -212,6 +240,11 @@ section, footer { position: relative; }
   .brand { font-size: 1.3rem; gap: 9px; }
   .flower { width: 31px; height: 31px; }
   .room { object-position: 50% 100%; }
+  .go .hero h1 span:nth-child(1) { animation-delay: 1.02s; }
+  .go .hero h1 span:nth-child(2) { animation-delay: 1.12s; }
+  .go .hero h1 span:nth-child(3) { animation-delay: 1.22s; }
+  .go .hero h1 span:nth-child(4) { animation-delay: 1.32s; }
+  .go .hero-copy > *, .go .top, .go .market { animation-delay: 1.5s; }
   .hero-copy { top: clamp(82px, 12.5vh, 120px); max-width: none; right: var(--gut); }
   .hero h1 { font-size: min(11.6vw, 6.6vh); max-width: 9em; }
   .hero p { font-size: 1.02rem; margin: 12px 0 18px; max-width: 26ch; }

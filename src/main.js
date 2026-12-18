@@ -3,6 +3,7 @@ import { Hero } from './hero.js';
 import { Scoop } from './scoop.js';
 import { Pile, box } from './pile.js';
 import { pace } from './pace.js';
+import { entrance } from './entrance.js';
 
 /* ---------- Shop details: edit here ---------- */
 const PHONE = '96171023624';
@@ -377,8 +378,11 @@ async function start() {
   let coffee = null;
   try {
     const photo = $('.room');
+    let landed;
+    await Promise.race([new Promise((shown) => { landed = entrance(photo, shown); }), new Promise((r) => { setTimeout(r, 6000); })]);
     await Promise.all([loadSprites(), photo.decode().catch(() => {})]);
     hero = watch(new Hero(canvasOf('hero'), photo, calm));
+    landed.then(() => { hero.open = true; });
     photo.addEventListener('load', () => hero.build());
     const sc = new Scoop(canvasOf('worlds'), WORLDS, calm);
     await sc.load();

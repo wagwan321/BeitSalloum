@@ -17,7 +17,8 @@ export class Hero extends Stage {
     this.photo = photo;
     this.still = still;
     this.q = still ? 1 : 0;
-    this.age = 0; // seconds since the opening began
+    this.age = 0; // seconds since the nuts began to fall
+    this.open = still; // true once the bag stands on the counter, see entrance.js
     this.handles = {};
     for (const n of ['wide', 'tall']) loadImage(`assets/img/handle-${n}.webp`).then((i) => { this.handles[n] = i; this.dirty = true; });
     this.build();
@@ -69,6 +70,7 @@ export class Hero extends Stage {
   }
 
   tick(dt, target) {
+    if (!this.open) return;
     // Someone who arrives further down the page has missed the entrance.
     if (this.still || (!this.age && target > 0.05)) this.age = 99;
     if (this.age < 4) { this.age += Math.min(dt, 34) / 1000; this.dirty = true; }
@@ -111,7 +113,7 @@ export class Hero extends Stage {
         piece(g, dpr, p.type, p.k, mix(p.sx, p.tx, f), y - left * (y + p.s * 2 + this.h * 0.25), p.s, p.rot + p.spin * f + left * (p.spin < 0 ? -4 : 4));
       }
       const h = this.handles[this.kind];
-      if (h) {
+      if (h && this.age > 0.2) {
         const [x0, y0] = c.at(spec.handle[0], spec.handle[1]);
         const [x1, y1] = c.at(spec.handle[2], spec.handle[3]);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);

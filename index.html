@@ -11,9 +11,20 @@
 <meta property="og:image" content="https://beitsalloum.vercel.app/assets/img/og.jpg">
 <meta property="og:url" content="https://beitsalloum.vercel.app/">
 <link rel="icon" href="assets/img/flower.svg" type="image/svg+xml">
+<script>
+// Play the entrance only for a visit that starts at the top. Never keep anyone waiting more than 6 seconds.
+if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const c = document.documentElement.classList;
+  c.add('enter');
+  const kind = matchMedia('(max-width: 760px)').matches ? 'tall' : 'wide';
+  for (const part of ['empty', 'bag']) new Image().src = `assets/img/${part}-${kind}.webp`;
+  setTimeout(() => c.contains('go') || c.remove('enter'), 6000);
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500&family=Amiri:wght@700&family=Marcellus&display=swap">
+<link class="fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500&family=Amiri:wght@700&family=Marcellus&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500&family=Amiri:wght@700&family=Marcellus&display=swap"></noscript>
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -56,8 +67,9 @@
       <img class="room" src="assets/img/room-wide.webp" width="2400" height="1357" alt="A Beit Salloum shopping bag on the stone counter, in morning light" fetchpriority="high">
     </picture>
     <canvas class="stage" data-stage="hero" aria-hidden="true"></canvas>
+    <svg class="waiting" aria-hidden="true"><use href="#flower"/></svg>
     <div class="hero-copy">
-      <h1>Nobody leaves empty handed</h1>
+      <h1><span>Nobody</span> <span>leaves</span> <span>empty</span> <span>handed</span></h1>
       <p>Nuts, dried fruits, chocolates and coffee in Rabieh.</p>
       <div class="acts">
         <a class="btn" href="#counter">Fill a bag</a>

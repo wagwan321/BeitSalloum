@@ -22,6 +22,7 @@ Hours and phone also appear as text in `index.html`. After editing anything in `
 
 Everything that falls is a cut-out photo, not a 3D model.
 
+- `src/entrance.js`: how the opening builds itself: empty counter, bag, words, then the nuts. The flower shows only while a slow connection loads the photos. `empty-*.webp` is the counter without the bag and `bag-*.webp` the bag's outline, both matching `room-*.webp`.
 - `src/hero.js`: the opening. Nuts drop in once when the page opens, then fall into the bag as you scroll, and rise again if you scroll back.
 - `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
 - `src/pieces.js`: where each piece sits in the scoop photos. Generated together with `assets/img/pieces-*.webp`, so change them together.
