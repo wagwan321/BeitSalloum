@@ -177,11 +177,12 @@ const through = (el) => {
 };
 
 // The opening and the scoop share the screen for a while: the first dissolves into the second without the page sliding.
-// run: scroll the opening takes. lead: scroll the dissolve takes. rest: scroll left for the four products.
+// run: scroll the opening takes. lead: scroll the dissolve takes. rest: scroll for the four products.
+// After that the full coffee scoop stays for 0.4 of a screen.
 const handover = () => {
   const run = worldsEl.offsetTop - heroEl.offsetTop;
   const lead = Math.max(1, heroEl.offsetHeight - run - window.innerHeight);
-  return { run, lead, rest: worldsEl.offsetHeight - window.innerHeight - lead };
+  return { run, lead, rest: worldsEl.offsetHeight - window.innerHeight * 1.4 - lead };
 };
 
 names.forEach((li, i) => $('button', li).addEventListener('click', () => {
@@ -191,6 +192,7 @@ names.forEach((li, i) => $('button', li).addEventListener('click', () => {
 
 let lastY = window.scrollY;
 let worldP = null;
+let behind = 0; // products the scoop still has to show before it catches up with the scroll
 let heroQ = 0;
 let current = -1;
 let scoopReady = false;
@@ -223,8 +225,9 @@ function scrollPieces(dt) {
   shelf.style.opacity = smooth(0.5, 0.95, enter);
   worldsEl.classList.toggle('in', enter > 0.6);
   const target = clamp(((into - lead) / rest) * UNITS, -1, UNITS - 0.001);
-  // A changeover takes at least a second and a half. Further behind, or already past the section, it catches up quicker.
-  worldP = worldP === null || calm || !w.seen ? target : glide(worldP, target, dt, 0.55 * Math.max(1, (target - worldP) ** 2) * (w.p > 1 ? 3 : 1));
+  // Each product gets well over a second, however hard you scroll. Further behind, or already past the section, it catches up quicker.
+  worldP = worldP === null || calm || !w.seen ? target : glide(worldP, target, dt, 0.72 * Math.max(1, (target - worldP) ** 2) * (w.p > 1 ? 3 : 1));
+  behind = into > lead && w.p < 1 ? Math.abs(target - worldP) : 0;
   const i = clamp(Math.floor(worldP), 0, WORLDS.length - 1);
   if (i !== current) {
     current = i;
@@ -410,6 +413,9 @@ async function start() {
   const steer = calm ? () => {} : pace(() => {
     const mid = window.innerHeight / 2;
     const playing = scenes.some((e) => { const r = e.getBoundingClientRect(); return r.top < mid && r.bottom > mid; });
+    // The scoop section is short: scroll freely, and the page only waits when the scoop falls behind.
+    const r = worldsEl.getBoundingClientRect();
+    if (r.top < -handover().lead && r.bottom > mid) return window.innerHeight * clamp(2 - behind * 2, 0.25, 1.9);
     return window.innerHeight * (playing ? 0.95 : 1.9);
   });
 
