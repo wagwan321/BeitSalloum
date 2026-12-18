@@ -1,6 +1,7 @@
 # Beit Salloum website
 
 A single static page. Upload `index.html` and `assets/` to any host.
+On Vercel, every push to `main` deploys by itself, using `vercel.json`.
 
 ## See it locally
 
