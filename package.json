@@ -1,0 +1,14 @@
+{
+  "name": "beit-salloum",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=assets/js/main.js",
+    "watch": "esbuild src/main.js --bundle --format=esm --outfile=assets/js/main.js --watch"
+  },
+  "dependencies": {
+    "matter-js": "0.20.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,260 @@
+/* The theme is the shop itself: pistachio plaster, speckled stone, walnut, brass.
+   Burgundy comes from the tiles and the ribbon, and is kept for type and buttons. */
+:root {
+  --plaster: #d6d5a6;
+  --plaster-light: #e9e7c8;
+  --stone: #e3d5b9;
+  --burgundy: #541019;
+  --burgundy-deep: #3a0a10;
+  --brass: #b58a3c;
+  --ink: #45181a;
+  --cream: #f5ecd2;
+  --stone-top: linear-gradient(rgb(229 216 189 / .5), rgb(229 216 189 / .5)), url(../img/stone.webp);
+
+  --display: 'Marcellus', 'Optima', serif;
+  --body: 'Alexandria', 'Segoe UI', sans-serif;
+  --gut: clamp(22px, 5.6vw, 96px);
+  --h2: clamp(2.1rem, 4vw, 3.9rem);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { font: 300 1.0625rem/1.65 var(--body); color: var(--ink); background: var(--plaster); overflow-x: clip; }
+h1, h2 { font: 400 var(--h2)/1.08 var(--display); color: var(--burgundy); letter-spacing: -.01em; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+ul { list-style: none; padding: 0; }
+section, footer { position: relative; }
+:focus-visible { outline: 2px solid var(--burgundy); outline-offset: 4px; border-radius: 2px; }
+.skip { position: fixed; left: 12px; top: -80px; z-index: 50; background: var(--burgundy); color: var(--cream); padding: 10px 18px; }
+.skip:focus { top: 12px; }
+.stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+
+/* Buttons copy the bag label: burgundy card with a fine gold line inside the edge */
+.btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 54px; padding: 12px 34px; background: var(--burgundy); color: var(--cream);
+  font-weight: 400; font-size: 1rem; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  border-radius: 2px; transition: background-color .25s;
+}
+.btn::after { content: ''; position: absolute; inset: 5px; border: 1px solid var(--brass); opacity: .65; transition: inset .25s, opacity .25s; pointer-events: none; }
+.btn:hover { background: var(--burgundy-deep); }
+.btn:hover::after { inset: 3px; opacity: 1; }
+.btn[aria-disabled=true] { background: rgb(84 16 25 / .14); color: rgb(69 24 26 / .72); pointer-events: none; }
+.btn[aria-disabled=true]::after { opacity: 0; }
+.btn-line { background: transparent; color: var(--burgundy); box-shadow: inset 0 0 0 1px var(--burgundy); }
+.btn-line::after { display: none; }
+.btn-line:hover { background: var(--burgundy); color: var(--cream); }
+.btn-sm { min-height: 44px; padding: 8px 24px; font-size: .95rem; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 400; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: var(--brass); text-underline-offset: 7px; }
+.link:hover { text-decoration-color: currentColor; }
+.link[hidden] { display: none; }
+
+/* Header */
+.top {
+  position: fixed; inset: 0 0 auto; z-index: 20; color: var(--burgundy);
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  padding: 18px var(--gut); transition: transform .4s ease, background-color .3s, padding .3s;
+}
+.top.solid { background: rgb(226 224 189 / .95); padding-block: 10px; }
+.top.away { transform: translateY(-110%); }
+.top:focus-within { transform: none; }
+.brand { display: inline-flex; align-items: center; gap: 12px; justify-self: start; text-decoration: none; font: 400 1.5rem/1 var(--display); white-space: nowrap; }
+.flower { width: 36px; height: 36px; }
+.top nav { display: flex; gap: clamp(18px, 2.4vw, 40px); }
+.top nav a { text-decoration: none; font-weight: 400; font-size: .97rem; padding: 10px 0; border-bottom: 1px solid transparent; }
+.top nav a:hover { border-color: var(--brass); }
+.top .btn { justify-self: end; }
+
+/* Hero */
+/* The photo holds still while the nuts drop into the bag */
+.hero { height: 310vh; height: 310svh; min-height: 1500px; }
+.hero-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; }
+.room { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 72% 100%; }
+.hero-copy { position: absolute; z-index: 3; left: var(--gut); top: clamp(110px, 19vh, 220px); max-width: min(52vw, 820px); }
+.hero h1 { font-size: min(6.1vw, 12.2vh, 7rem); line-height: 1.02; }
+.hero p { margin: clamp(14px, 2.4vh, 26px) 0 clamp(20px, 3.4vh, 36px); font-size: 1.15rem; font-weight: 400; max-width: 34ch; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
+
+.market { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 28px; padding: 16px var(--gut); background: var(--burgundy); color: var(--cream); font-weight: 400; font-size: .97rem; text-decoration: none; text-align: center; }
+.market[hidden] { display: none; }
+.market:hover span:first-child { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--brass); }
+
+/* What we sell: the wall stays, only the scoop changes */
+.worlds { height: 860vh; }
+.worlds-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--plaster) url(../img/plaster.webp) center/cover; }
+.shelf { position: absolute; z-index: 3; left: var(--gut); top: 50%; transform: translateY(-50%); }
+.names button { display: block; font: 400 clamp(2.3rem, min(4.9vw, 9.4vh), 5rem)/1.2 var(--display); letter-spacing: -.01em; color: var(--burgundy); opacity: .42; text-align: left; transition: opacity .45s; }
+.names button:hover { opacity: .7; }
+.names .on button { opacity: 1; }
+.notes { position: relative; margin-top: clamp(18px, 3.4vh, 36px); height: 6.4em; width: min(30ch, 33vw); font-size: 1.1rem; font-weight: 400; }
+.notes p { position: absolute; inset: 0 0 auto; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
+.notes .on { opacity: 1; visibility: visible; }
+.fallback { position: absolute; right: 5%; top: 30%; width: 48%; }
+.ready .fallback { display: none; }
+
+/* Section introductions */
+.intro { display: flex; justify-content: space-between; align-items: end; gap: 18px 60px; }
+.intro h2 { max-width: 15ch; }
+.intro p { max-width: 36ch; }
+
+/* Coffee wall */
+.coffee { background: var(--plaster-light); padding-top: clamp(80px, 10vw, 150px); }
+/* Extra length to scroll through while the wall holds still and pours. */
+.coffee-pin { position: sticky; }
+.coffee::after { content: ''; display: block; height: 110vh; height: 110svh; }
+.coffee .intro { padding: 0 var(--gut) clamp(34px, 4.4vw, 64px); }
+.wall { position: relative; aspect-ratio: 2400/1357; overflow: hidden; }
+.wall img { width: 100%; height: 100%; object-fit: cover; }
+.pull { position: absolute; z-index: 4; }
+.pull:focus-visible { outline-color: var(--cream); outline-offset: -2px; }
+
+/* The counter: a bag and trays laid on the stone top */
+.counter, .gift { background: var(--stone-top) center top/520px; }
+.counter { padding: clamp(80px, 10vw, 150px) var(--gut) clamp(60px, 7vw, 110px); }
+.counter .intro { margin-bottom: clamp(34px, 4.6vw, 70px); }
+.counter-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5.5vw, 96px); align-items: start; }
+.bagside { position: sticky; top: 12px; display: grid; justify-items: center; gap: 16px; }
+.bagtop { display: grid; justify-items: center; gap: 14px; width: 100%; }
+.bagbox { --bw: min(330px, 28vw, 32vh); position: relative; width: calc(var(--bw) * 1.3); padding: calc(var(--bw) * .2) calc(var(--bw) * .15) 0; }
+.bag { position: relative; z-index: 3; width: var(--bw); height: auto; filter: drop-shadow(0 16px 18px rgb(84 52 20 / .34)); transform-origin: 50% 100%; }
+.bag-inside { position: absolute; z-index: 1; left: calc(var(--bw) * .21); width: calc(var(--bw) * .88); top: calc(var(--bw) * 1.1); height: calc(var(--bw) * .36); background: linear-gradient(#7a5626, #c2954f 70%); }
+.slip { position: relative; z-index: 4; width: 100%; max-width: 420px; text-align: center; }
+.bagbar { position: relative; z-index: 4; text-align: center; }
+.slip-total { font: 400 1.8rem/1.15 var(--display); color: var(--burgundy); }
+.counter p, .gift p { font-weight: 400; }
+.slip-hint { font-size: .98rem; }
+.bags { display: flex; justify-content: center; gap: 8px 14px; flex-wrap: wrap; margin-top: 12px; }
+.bags[hidden] { display: none; }
+.thumb { display: grid; justify-items: center; gap: 5px; min-width: 52px; font-size: .84rem; font-weight: 400; padding-bottom: 3px; border-bottom: 2px solid transparent; }
+.thumb[aria-current] { border-color: var(--burgundy); }
+.mini { position: relative; display: block; width: 40px; height: 61.5px; transition: transform .25s; }
+.thumb:hover .mini { transform: translateY(-2px); }
+.mini img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mini::before { content: ''; position: absolute; inset: 60% 8% 18%; background: #b98b48; }
+.mini-fill { position: absolute; left: 8%; right: 8%; bottom: 19%; max-height: 21%; display: flex; }
+.mini-fill i { background: center/64px; min-width: 2px; }
+.new .mini { display: grid; place-items: center; border: 1px dashed rgb(84 16 25 / .6); border-radius: 3px; font-size: 1.5rem; font-weight: 300; color: var(--burgundy); }
+.new .mini::before { display: none; }
+.new.ready .mini { background: var(--burgundy); border: 1px solid var(--burgundy); color: var(--cream); }
+.slip-list { min-height: 1.6em; font-size: .98rem; line-height: 1.55; margin: 0 0 14px; }
+.slip-acts { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px 24px; }
+.slip-note { font-size: .88rem; margin-top: 12px; }
+.trays { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(22px, 2.6vw, 38px) clamp(12px, 1.5vw, 22px); }
+.pan { display: block; width: 100%; aspect-ratio: 4/5; overflow: hidden; border-radius: 9% / 7.2%; box-shadow: 0 10px 18px rgb(84 52 20 / .26); transition: box-shadow .3s, transform .3s; }
+.pan img { width: 100%; height: 100%; object-fit: cover; }
+.pan:hover { transform: translateY(-3px); box-shadow: 0 16px 24px rgb(84 52 20 / .32); }
+.pan:active { transform: none; transition-duration: .06s; }
+.full .pan { cursor: default; opacity: .72; transform: none; }
+.tray h3 { font: 400 clamp(1.1rem, 1.5vw, 1.4rem)/1.2 var(--display); color: var(--burgundy); margin-top: 14px; }
+.amount { display: inline-flex; align-items: center; margin-top: 10px; border: 1px solid rgb(84 16 25 / .38); border-radius: 2px; background: rgb(245 236 210 / .6); }
+.amount button { width: 42px; height: 44px; font-size: 1.3rem; font-weight: 400; line-height: 1; color: var(--burgundy); }
+.amount button:hover { color: var(--burgundy-deep); background: rgb(84 16 25 / .07); }
+.amount button:disabled { opacity: .3; cursor: default; background: none; }
+.amount output { min-width: 3.7em; text-align: center; font-weight: 400; font-size: .95rem; font-variant-numeric: tabular-nums; }
+
+/* Gift box */
+.gift { height: 310vh; }
+.gift-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: 4fr 7fr; align-items: center; gap: 5vw; padding: 0 var(--gut); }
+.gift-copy { position: relative; z-index: 3; }
+.gift-copy p { max-width: 34ch; margin: 20px 0 30px; }
+.giftbox { position: relative; justify-self: center; width: min(54vw, 104vh, 900px); aspect-ratio: 1500/1030; }
+.giftbox img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.box-open { filter: drop-shadow(0 22px 22px rgb(84 52 20 / .4)); }
+.box-lid { will-change: transform; filter: drop-shadow(0 var(--lift, 3px) var(--blur, 5px) rgb(70 40 14 / .42)); transform: scale(1.012); }
+
+/* Visit */
+.visit { background: var(--plaster) url(../img/plaster.webp) center/cover; padding: clamp(90px, 12vw, 180px) var(--gut); display: grid; grid-template-columns: 1fr 1fr; gap: 50px 8vw; align-items: end; }
+.visit h2 { font-size: clamp(2.6rem, 5.6vw, 5.4rem); }
+.status { font-size: 1.15rem; font-weight: 400; margin: 18px 0 30px; }
+.visit dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 16px 0; border-bottom: 1px solid rgb(84 16 25 / .26); }
+.visit dd { font-weight: 400; }
+.visit dd a { text-decoration-thickness: 1px; text-decoration-color: var(--brass); text-underline-offset: 6px; }
+
+/* Footer: the tiled counter front */
+.end { background: var(--burgundy-deep) url(../img/tiles.webp) center/auto 100%; color: var(--cream); text-align: center; padding: clamp(60px, 8vw, 120px) var(--gut) clamp(40px, 4vw, 60px); border-top: 18px solid var(--stone); }
+.end::before { content: ''; position: absolute; inset: 0; background: rgb(44 6 11 / .5); }
+.end p { position: relative; }
+.end-name { font: 700 clamp(4.4rem, 12vw, 11rem)/1.25 'Amiri', serif; }
+.end-small { font-weight: 400; margin-top: 10px; }
+
+@media (max-width: 1020px) {
+  .top { grid-template-columns: 1fr auto; }
+  .top nav { display: none; }
+}
+
+@media (min-width: 761px) and (max-width: 1020px) {
+  .trays { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Tablets held upright */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .room { object-position: 81% 100%; }
+  .hero-copy { top: 104px; max-width: 46vw; }
+  .hero .acts .link { display: none; }
+}
+
+@media (min-width: 761px) and (max-height: 780px) {
+  .bagside, .bagtop { gap: 8px; }
+  .bagbox { --bw: min(26vw, 27vh); }
+}
+
+@media (max-width: 760px) {
+  body { font-size: 1rem; }
+  .top { padding: 14px var(--gut); }
+  .brand { font-size: 1.3rem; gap: 9px; }
+  .flower { width: 31px; height: 31px; }
+  .room { object-position: 50% 100%; }
+  .hero-copy { top: clamp(82px, 12.5vh, 120px); max-width: none; right: var(--gut); }
+  .hero h1 { font-size: min(11.6vw, 6.6vh); max-width: 9em; }
+  .hero p { font-size: 1.02rem; margin: 12px 0 18px; max-width: 26ch; }
+  .acts { gap: 8px 24px; }
+  .acts .btn { min-height: 50px; padding: 10px 28px; }
+  .acts .link { display: none; }
+
+  .hero { height: 270svh; min-height: 1350px; }
+  .worlds { height: 800vh; }
+  .shelf { top: clamp(64px, 10svh, 88px); right: var(--gut); transform: none; }
+  .names button { font-size: min(10vw, 5.4vh); line-height: 1.22; }
+  .notes { margin-top: 12px; height: 5.2em; font-size: 1.02rem; width: auto; max-width: 32ch; }
+  .fallback { width: 88%; right: 2%; top: 54%; }
+
+  .intro { flex-direction: column; align-items: flex-start; }
+  .wall { aspect-ratio: auto; height: 68vh; height: 68svh; }
+
+  .counter-body { grid-template-columns: 1fr; gap: 18px; }
+  .bagside { display: contents; }
+  .bagtop { position: sticky; top: 0; z-index: 5; width: auto; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut) 16px; display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 20px; }
+  .bagbox { --bw: min(36vw, 20svh); width: var(--bw); padding: calc(var(--bw) * .14) 0 0; }
+  .bagbar { text-align: left; }
+  .slip-total { font-size: 1.5rem; }
+  .slip-hint { font-size: .92rem; line-height: 1.4; margin-top: 3px; }
+  .bags { justify-content: flex-start; gap: 6px 8px; margin-top: 10px; }
+  .thumb { min-width: 46px; font-size: .78rem; }
+  .mini { width: 30px; height: 46px; }
+  .bagtop::before { content: ''; position: absolute; inset: 0 0 -10px; z-index: 0; background: var(--stone-top) center top/520px; -webkit-mask: linear-gradient(#000 90%, transparent); mask: linear-gradient(#000 90%, transparent); }
+  .bag-inside { left: 6%; width: 88%; top: calc(var(--bw) * 1.04); }
+  .trays { grid-template-columns: repeat(2, 1fr); order: 2; }
+  .tray:last-child { grid-column: 1 / -1; }
+  .tray:last-child .pan { aspect-ratio: 2/1; border-radius: 14px; }
+  .slip { order: 3; max-width: none; padding-top: 24px; }
+
+  .gift { height: 270vh; }
+  .gift-pin { grid-template-columns: 1fr; align-content: center; gap: 44px; }
+  .giftbox { width: 100%; order: -1; }
+  .visit { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) and (max-height: 700px) {
+  .hero-copy { top: 70px; }
+  .hero p { margin: 8px 0 12px; }
+  .acts .btn { min-height: 46px; padding: 8px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .coffee::after { height: 0; }
+  *, *::before, *::after { transition: none !important; }
+}
