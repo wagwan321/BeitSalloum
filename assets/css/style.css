@@ -78,7 +78,7 @@ section, footer { position: relative; }
 .hero p { margin: clamp(14px, 2.4vh, 26px) 0 clamp(20px, 3.4vh, 36px); font-size: 1.15rem; font-weight: 400; max-width: 34ch; }
 .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 30px; }
 
-.market { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 28px; padding: 16px var(--gut); background: var(--burgundy); color: var(--cream); font-weight: 400; font-size: .97rem; text-decoration: none; text-align: center; }
+.market { position: absolute; inset: auto 0 0; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 28px; padding: 16px var(--gut); background: var(--burgundy); color: var(--cream); font-weight: 400; font-size: .97rem; text-decoration: none; text-align: center; }
 .market[hidden] { display: none; }
 .market:hover span:first-child { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--brass); }
 
@@ -94,6 +94,11 @@ section, footer { position: relative; }
 .notes .on { opacity: 1; visibility: visible; }
 .fallback { position: absolute; right: 5%; top: 30%; width: 48%; }
 .ready .fallback { display: none; }
+
+/* With the script running, the scoop scene waits on top of the opening and dissolves in: 90svh of scrolling. */
+.flow .hero { height: 400svh; }
+.flow .worlds { position: relative; z-index: 1; height: 950vh; margin-top: -190svh; pointer-events: none; scroll-margin-top: -190svh; }
+.flow .worlds.in { pointer-events: auto; }
 
 /* Section introductions */
 .intro { display: flex; justify-content: space-between; align-items: end; gap: 18px 60px; }
@@ -216,6 +221,8 @@ section, footer { position: relative; }
 
   .hero { height: 270svh; min-height: 1350px; }
   .worlds { height: 800vh; }
+  .flow .hero { height: 360svh; }
+  .flow .worlds { height: 890vh; }
   .shelf { top: clamp(64px, 10svh, 88px); right: var(--gut); transform: none; }
   .names button { font-size: min(10vw, 5.4vh); line-height: 1.22; }
   .notes { margin-top: 12px; height: 5.2em; font-size: 1.02rem; width: auto; max-width: 32ch; }

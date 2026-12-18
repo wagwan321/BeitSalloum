@@ -28,7 +28,7 @@ Everything that falls is a cut-out photo, not a 3D model.
 - `src/pile.js`: physics for the coffee dispensers and the bag.
 - `src/sprites.js`: loads the cut-outs and draws them.
 
-Pace: the heights of `.hero`, `.worlds`, `.coffee::after` and `.gift` in `assets/css/style.css` set how much scrolling each animation takes. Taller is slower.
+Pace: the heights of `.hero`, `.worlds`, `.coffee::after` and `.gift` in `assets/css/style.css` set how much scrolling each animation takes. Taller is slower. `src/pace.js` leaves a normal mouse or trackpad scroll alone and slows down hard scrolling; `WINDOW` and the speeds at the end of `src/main.js` tune it.
 `glide()` in `src/sprites.js` sets how closely they follow a fast flick.
 
 Image files ending in `-s` are half size, for phones.

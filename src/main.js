@@ -2,6 +2,7 @@ import { loadSprites, clamp, smooth, glide, isSmall, cover } from './sprites.js'
 import { Hero } from './hero.js';
 import { Scoop } from './scoop.js';
 import { Pile, box } from './pile.js';
+import { pace } from './pace.js';
 
 /* ---------- Shop details: edit here ---------- */
 const PHONE = '96171023624';
@@ -163,6 +164,11 @@ const giftEl = $('.gift');
 const lid = $('.box-lid');
 let lidP = null;
 const header = $('.top');
+const worldsPin = $('.worlds-pin');
+const shelf = $('.shelf');
+const scoopCanvas = $('[data-stage="worlds"]');
+let enter = null;
+document.documentElement.classList.add('flow');
 
 // 0 when the section reaches the top, 1 when it lets go.
 const through = (el) => {
@@ -170,9 +176,17 @@ const through = (el) => {
   return { p: -r.top / Math.max(1, r.height - window.innerHeight), seen: r.bottom > 0 && r.top < window.innerHeight };
 };
 
+// The opening and the scoop share the screen for a while: the first dissolves into the second without the page sliding.
+// run: scroll the opening takes. lead: scroll the dissolve takes. rest: scroll left for the four products.
+const handover = () => {
+  const run = worldsEl.offsetTop - heroEl.offsetTop;
+  const lead = Math.max(1, heroEl.offsetHeight - run - window.innerHeight);
+  return { run, lead, rest: worldsEl.offsetHeight - window.innerHeight - lead };
+};
+
 names.forEach((li, i) => $('button', li).addEventListener('click', () => {
-  const top = worldsEl.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top: top + ((i + 0.5) / UNITS) * (worldsEl.offsetHeight - window.innerHeight), behavior: calm ? 'auto' : 'smooth' });
+  const { lead, rest } = handover();
+  window.scrollTo({ top: worldsEl.offsetTop + lead + ((i + 0.5) / UNITS) * rest, behavior: calm ? 'auto' : 'smooth' });
 }));
 
 let lastY = window.scrollY;
@@ -183,18 +197,32 @@ let scoopReady = false;
 
 function scrollPieces(dt) {
   const y = window.scrollY;
-  heroQ = clamp(through(heroEl).p);
+  const { run, lead, rest } = handover();
+  heroQ = clamp((y - heroEl.offsetTop) / run);
   // On phones the words scroll off as usual, clearing the way for the nuts.
   const lift = isSmall() && !calm ? heroQ : 0;
-  heroCopy.style.transform = lift ? `translateY(${-lift * (heroEl.offsetHeight - window.innerHeight)}px)` : '';
-  heroCopy.style.opacity = lift ? 1 - smooth(0.08, 0.28, (lift * (heroEl.offsetHeight - window.innerHeight)) / window.innerHeight) : '';
-  header.classList.toggle('solid', y > heroEl.offsetHeight - window.innerHeight + 30);
+  heroCopy.style.transform = lift ? `translateY(${-lift * run}px)` : '';
+  const copy = lift ? 1 - smooth(0.08, 0.28, (lift * run) / window.innerHeight) : 1 - smooth(0.88, 1, heroQ);
+  heroCopy.style.opacity = copy;
+  heroCopy.style.visibility = copy ? '' : 'hidden';
+  header.classList.toggle('solid', y > worldsEl.offsetTop + lead * 0.6);
   if (y > lastY + 4 && y > (isSmall() ? 60 : 500)) header.classList.add('away');
   else if (y < lastY - 4 || y < (isSmall() ? 40 : 200)) header.classList.remove('away');
   lastY = y;
 
   const w = through(worldsEl);
-  const target = clamp(w.p * UNITS, -1, UNITS - 0.001);
+  const into = y - worldsEl.offsetTop;
+  const k = clamp(into / lead);
+  enter = enter === null || calm || !w.seen ? k : glide(enter, k, dt, 1);
+  // The wall comes first, then the scoop, then the words.
+  worldsPin.style.visibility = enter ? '' : 'hidden';
+  worldsPin.style.opacity = smooth(0, 0.52, enter);
+  const scene = smooth(0.34, 0.88, enter);
+  scoopCanvas.style.opacity = scene;
+  scoopCanvas.style.transform = scene < 1 ? `translateY(${(1 - scene) * 7}%)` : '';
+  shelf.style.opacity = smooth(0.5, 0.95, enter);
+  worldsEl.classList.toggle('in', enter > 0.6);
+  const target = clamp(((into - lead) / rest) * UNITS, -1, UNITS - 0.001);
   // A changeover takes at least a second and a half. Further behind, or already past the section, it catches up quicker.
   worldP = worldP === null || calm || !w.seen ? target : glide(worldP, target, dt, 0.55 * Math.max(1, (target - worldP) ** 2) * (w.p > 1 ? 3 : 1));
   const i = clamp(Math.floor(worldP), 0, WORLDS.length - 1);
@@ -377,10 +405,19 @@ async function start() {
     }, 160);
   });
 
+  // Scenes that play with the scroll keep hard scrolling in check; the rest of the page may go twice as fast.
+  const scenes = [heroEl, worldsEl, $('.coffee'), giftEl];
+  const steer = calm ? () => {} : pace(() => {
+    const mid = window.innerHeight / 2;
+    const playing = scenes.some((e) => { const r = e.getBoundingClientRect(); return r.top < mid && r.bottom > mid; });
+    return window.innerHeight * (playing ? 0.95 : 1.9);
+  });
+
   let last = performance.now();
   const frame = (t) => {
     const dt = Math.min(t - last, 100);
     last = t;
+    steer(dt);
     scrollPieces(dt);
     if (hero?.visible) hero.tick(dt, heroQ);
     if (scoop?.visible) scoop.tick(dt, worldP);
