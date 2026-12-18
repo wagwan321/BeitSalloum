@@ -1,11 +1,14 @@
 // The scoop. Scrolling tips it, its contents slide out, and the next ones drop in.
 // p counts sections: 0 to 1 is nuts, 1 to 2 is dried fruits, and so on. Scrolling back runs it backwards.
-import { Stage, SIZE, piece, distant, dice, clamp, smooth, mix, isSmall, loadImage } from './sprites.js';
-import PIECES from './pieces.js';
+import { Stage, SIZE, piece, lies, distant, dice, clamp, smooth, mix, isSmall, loadImage } from './sprites.js';
+import HEAPS, { RIM } from './heaps.js';
 
 const RATIO = 798 / 1500;
+// On the 1500 px drawing: everything except the front wall of the scoop, which hides what lies behind it.
+const FRONT = RIM.findIndex(([x]) => x === 907);
+const OPEN = [[-9000, 9000], [-9000, -9000], [9000, -9000], [9000, 235], ...RIM.slice(FRONT), [333, 9000]];
 const SPAN = 0.8; // how much of a section each changeover takes
-const LEADERS = 26; // pieces seen in the air per changeover
+const LEADERS = 26; // pieces that take their time falling in; the others drop quicker, between them
 
 export class Scoop extends Stage {
   constructor(canvas, worlds, still) {
@@ -19,37 +22,27 @@ export class Scoop extends Stage {
   async load() {
     const size = isSmall() ? '-s' : '';
     this.empty = await loadImage(`assets/img/scoop-empty${size}.webp`);
-    await Promise.all(this.worlds.map(async (w) => {
-      w.sheet = await loadImage(`assets/img/pieces-${w.name}${size}.webp`);
-    }));
     this.dirty = true;
   }
 
+  // Every piece is a whole nut with a place of its own. Later ones lie on top of earlier ones.
   prepare(w, i) {
     const r = dice(100 + i);
-    const heap = PIECES[w.name].pieces.map(([sx, sy, sw, sh, px, py, type]) => {
-      const x = (px + sw / 2) / 1500 - 0.5;
-      const y = (py + sh / 2 - 399) / 1500;
+    const { kinds, pieces } = HEAPS[w.name];
+    const every = Math.max(1, pieces.length / LEADERS);
+    const heap = pieces.map(([type, k, px, py, size, rot, top], j) => {
+      const x = px / 1500 - 0.5;
+      const y = (py - 399) / 1500;
+      const lands = j / (pieces.length - 1);
       return {
-        cut: [sx, sy, sw, sh], x, y, type, k: (r() * 12) | 0, rot: r() * 6.3, grow: mix(0.9, 1.1, r()),
+        type: kinds[type], k, x, y, size: size / 1500, rot, top, lands, drop: Math.floor(j / every) !== Math.floor((j - 1) / every) ? 0.2 : 0.12,
         spin: (r() - 0.5) * 5, dx: r() - 0.5, lip: [-0.45 + r() * 0.07, 0.13 + r() * 0.07],
-        fillKey: -y + (r() - 0.5) * 0.12, pourKey: -x + y * 0.5 + (r() - 0.5) * 0.12,
+        // The top ones by the handle leave first.
+        pourKey: -x - lands * 0.45 + (r() - 0.5) * 0.12,
       };
     });
-    // Bottom fills first; the end by the handle empties first.
-    const every = Math.max(1, heap.length / LEADERS);
-    for (const [key, rank, lead] of [['fillKey', 'lands', 'falls'], ['pourKey', 'leaves', 'pours']]) {
-      [...heap].sort((a, b) => a[key] - b[key]).forEach((n, j) => {
-        n[rank] = j / (heap.length - 1);
-        n[lead] = Math.floor(j / every) !== Math.floor((j - 1) / every);
-      });
-    }
-    const gaps = PIECES[w.name].gaps.map(([sx, sy, sw, sh, px, py, ...by]) => ({
-      cut: [sx, sy, sw, sh], x: (px + sw / 2) / 1500 - 0.5, y: (py + sh / 2 - 399) / 1500,
-      lands: Math.max(...by.map((i) => heap[i].lands)), leaves: Math.min(...by.map((i) => heap[i].leaves)),
-    }));
-    heap.sort((a, b) => b.leaves - a.leaves);
-    return { ...w, heap, gaps, kinds: [...new Set(heap.map((n) => n.type))] };
+    [...heap].sort((a, b) => a.pourKey - b.pourKey).forEach((n, j) => { n.leaves = j / (heap.length - 1); });
+    return { ...w, heap, kinds };
   }
 
   // Pieces falling behind the scoop, out of focus. The further back, the smaller, softer and slower.
@@ -88,6 +81,7 @@ export class Scoop extends Stage {
 
   resize() {
     super.resize();
+    this.kept = [];
     const small = isSmall();
     this.W = small ? Math.min(this.w * 0.86, this.h * 0.4) : Math.min(this.w * 0.52, this.h * 0.95, 900);
     this.cx = this.w * (small ? 0.53 : 0.7);
@@ -118,74 +112,99 @@ export class Scoop extends Stage {
     g.drawImage(this.empty, -W / 2, (-W * RATIO) / 2, W, W * RATIO);
   }
 
-  // One piece of the photo, where it belongs in the scoop or moved by (dx, dy).
-  cut(w, n, pose, dx = 0, dy = 0) {
+  // Keeps pieces from showing through the front wall of the scoop.
+  inside(pose) {
     const { g, dpr, W } = this;
-    const c = Math.cos(pose.a) * dpr;
-    const s = Math.sin(pose.a) * dpr;
-    const [sx, sy, sw, sh] = n.cut;
-    const k = w.sheet.naturalWidth / 1500;
-    g.setTransform(c, s, -s, c, pose.x * dpr, pose.y * dpr);
-    g.drawImage(w.sheet, sx * k, sy * k, sw * k, sh * k, (n.x + dx - sw / 3000) * W, (n.y + dy - sh / 3000) * W, (sw / 1500) * W, (sh / 1500) * W);
+    g.save();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.beginPath();
+    for (const [x, y] of OPEN) g.lineTo(...this.place(pose, x / 1500 - 0.5, (y - 399) / 1500));
+    g.clip();
   }
 
-  // Everything in place: the photo, put back together.
-  rest(w, pose) {
-    for (const n of w.gaps) this.cut(w, n, pose);
-    for (const n of w.heap) this.cut(w, n, pose);
+  // A piece at rest in the scoop, or moved by (dx, dy).
+  lay(n, pose, dx = 0, dy = 0) {
+    const [x, y] = this.place(pose, n.x + dx, n.y + dy);
+    lies(this.g, this.dpr, n.type, n.k, x, y, n.size * this.W, n.rot + pose.a, n.top);
   }
 
   // Contents on their way out: along the bowl, over the lip, then down.
   pour(w, u, pose, air) {
-    const { g } = this;
-    for (const n of w.gaps) {
-      g.globalAlpha = 1 - clamp((u - 0.12 - n.leaves * 0.28) / 0.03);
-      if (g.globalAlpha) this.cut(w, n, pose);
-    }
-    g.globalAlpha = 1;
+    this.inside(pose);
     for (const n of w.heap) {
       const go = 0.12 + n.leaves * 0.28;
       const slide = clamp((u - go) / 0.07);
       if (slide < 1) {
-        const e = slide * slide * (n.pours ? 1 : 0.6);
-        if (!n.pours) g.globalAlpha = 1 - smooth(0.6, 1, slide);
-        this.cut(w, n, pose, (n.lip[0] - n.x) * e, (n.lip[1] - n.y) * e);
-        g.globalAlpha = 1;
-      } else if (n.pours) {
+        const e = slide * slide;
+        this.lay(n, pose, (n.lip[0] - n.x) * e, (n.lip[1] - n.y) * e);
+      } else {
         const out = go + 0.07;
         const t = (u - out) / 0.2;
         const at = this.pose(out);
-        const s = this.unit * SIZE[n.type] * w.scale * n.grow;
+        const s = n.size * this.W;
         const [x, y] = this.place(at, ...n.lip);
         const yy = y + this.h * (0.2 * t + 0.8 * t * t);
-        if (yy < this.h + s) air.push([n.type, n.k, x + n.dx * this.W * 0.3 * t, yy, s, n.rot + at.a + n.spin * (0.2 + t)]);
+        if (yy < this.h + s) air.push([n.type, n.k, x + n.dx * this.W * 0.3 * t, yy, s, n.rot + at.a + n.spin * t]);
       }
     }
+    this.g.restore();
   }
 
-  // The next contents dropping in. Each lands exactly where it sits in the photo.
-  fill(w, u, pose, air) {
-    const { g } = this;
-    for (const n of w.gaps) {
-      g.globalAlpha = clamp((u - 0.62 - n.lands * 0.34) / 0.015);
-      if (g.globalAlpha) this.cut(w, n, pose);
-    }
-    g.globalAlpha = 1;
+  // The next contents dropping in. The piece that falls is the piece that stays.
+  fill(w, u, pose) {
+    const { g, dpr } = this;
+    const air = [];
+    this.inside(pose);
     for (const n of w.heap) {
       const land = 0.62 + n.lands * 0.34;
-      if (u >= land || (!n.falls && u > land - 0.015)) {
-        g.globalAlpha = n.falls ? 1 : clamp((u - land + 0.015) / 0.015);
-        this.cut(w, n, pose);
-        g.globalAlpha = 1;
-      } else if (n.falls) {
-        const t = (u - land + 0.2) / 0.2;
-        if (t <= 0) continue;
-        const at = this.pose(land);
-        const s = this.unit * SIZE[n.type] * w.scale * n.grow;
-        const [x, y] = this.place(at, n.x, n.y);
-        air.push([n.type, n.k, x + n.dx * this.W * 0.2 * (1 - t), mix(this.from === null ? -s : this.from + s * 0.7, y, t ** 1.6), s, n.rot + at.a + n.spin * (t - 1), this.from === null ? 1 : clamp(t * 4)]);
-      }
+      if (u >= land) { this.lay(n, pose); continue; }
+      const t = (u - land + n.drop) / n.drop;
+      if (t <= 0) continue;
+      const at = this.pose(land);
+      const s = n.size * this.W;
+      const [x, y] = this.place(at, n.x, n.y);
+      air.push([n.type, n.k, x + n.dx * this.W * 0.2 * (1 - t), mix(this.from === null ? -s : this.from + s * 0.7, y, t ** 1.6), s, n.rot + at.a + n.spin * (t - 1), this.from === null ? 1 : clamp(t * 6)]);
     }
+    for (const [type, k, x, y, s, rot, alpha] of air) {
+      g.globalAlpha = alpha;
+      piece(g, dpr, type, k, x, y, s, rot);
+    }
+    g.restore();
+  }
+
+  // Draw the full scoops ahead of time, one per pause, so scrolling never waits for them.
+  prepareAll() {
+    const next = window.requestIdleCallback || ((f) => setTimeout(f, 60));
+    const step = (i) => { if (i < this.worlds.length) next(() => { this.full(i); step(i + 1); }); };
+    step(0);
+  }
+
+  // A full scoop stands still, so it is drawn once and kept.
+  full(i) {
+    let c = this.kept[i];
+    const { dpr, W } = this;
+    const left = Math.round((this.cx - W * 0.56) * dpr);
+    const top = Math.round((this.cy - W * 0.36) * dpr);
+    if (!c) {
+      c = document.createElement('canvas');
+      c.width = Math.ceil(W * 1.12 * dpr);
+      c.height = Math.ceil(W * 0.78 * dpr);
+      const { g } = this;
+      this.g = c.getContext('2d');
+      const rest = this.pose(1);
+      const pose = { ...rest, x: rest.x - left / dpr, y: rest.y - top / dpr };
+      this.scoop(pose);
+      this.inside(pose);
+      for (const n of this.worlds[i].heap) this.lay(n, pose);
+      this.g = g;
+      this.kept[i] = c;
+    }
+    return [c, left, top];
+  }
+
+  show(i) {
+    this.g.setTransform(1, 0, 0, 1, 0, 0);
+    this.g.drawImage(...this.full(i));
   }
 
   tick(dt, p) {
@@ -197,10 +216,8 @@ export class Scoop extends Stage {
     const last = this.worlds.length - 1;
 
     if (this.still) {
-      const pose = this.pose(0);
       this.back(clamp(Math.floor(p), 0, last) + 0.5);
-      this.scoop(pose);
-      this.rest(this.worlds[clamp(Math.floor(p), 0, last)], pose);
+      this.show(clamp(Math.floor(p), 0, last));
       return;
     }
 
@@ -211,14 +228,10 @@ export class Scoop extends Stage {
     const pose = this.pose(b === 0 ? 1 : u);
     const air = [];
     this.back(p);
+    if (u > 0.965) { this.show(b); return; }
     this.scoop(pose);
     if (b > 0) this.pour(this.worlds[b - 1], u, pose, air);
-    if (u > 0.98) this.rest(this.worlds[b], pose);
-    else this.fill(this.worlds[b], u, pose, air);
-    for (const [type, k, x, y, s, rot, alpha = 1] of air) {
-      g.globalAlpha = alpha;
-      piece(g, dpr, type, k, x, y, s, rot);
-    }
-    g.globalAlpha = 1;
+    this.fill(this.worlds[b], u, pose);
+    for (const a of air) piece(g, dpr, ...a);
   }
 }

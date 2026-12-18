@@ -57,10 +57,11 @@ function stamp(type, k, px, soft) {
     c.width = c.height = Math.round(size * PAD);
     const g = c.getContext('2d');
     g.imageSmoothingQuality = 'high';
-    if (soft) { g.shadowColor = 'rgba(46,22,6,.5)'; g.shadowBlur = size * 0.07; g.shadowOffsetY = size * 0.02; }
+    if (soft === true) { g.shadowColor = 'rgba(46,22,6,.5)'; g.shadowBlur = size * 0.07; g.shadowOffsetY = size * 0.02; }
     const o = (c.width - size) / 2;
     const cell = sheets[type].naturalWidth / 4;
     g.drawImage(sheets[type], (k % 4) * cell, Math.floor(k / 4) * cell, cell, cell, o, o, size, size);
+    if (soft === 'under') { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(40,18,6,.1)'; g.fillRect(0, 0, c.width, c.height); }
     cache.set(key, c);
   }
   return c;
@@ -74,6 +75,34 @@ export function piece(g, dpr, type, k, x, y, s, rot, soft = false) {
   const w = s * PAD;
   g.setTransform(cos, sin, -sin, cos, x * dpr, y * dpr);
   g.drawImage(c, -w / 2, -w / 2, w, w);
+}
+
+// A piece lying in a heap. Its shadow only falls on what is already drawn, the brass and other pieces, never on the wall.
+const shades = new Map();
+export function lies(g, dpr, type, k, x, y, s, rot, top) {
+  const size = s * dpr > 110 ? 96 : 56;
+  const key = `${type}${k}/${size}`;
+  let c = shades.get(key);
+  if (!c) {
+    c = document.createElement('canvas');
+    c.width = c.height = size * 2;
+    const h = c.getContext('2d');
+    const cell = sheets[type].naturalWidth / 4;
+    h.shadowOffsetX = size * 4; // draws the shadow alone
+    for (const [blur, dark] of [[0.36, 0.5], [0.12, 0.8]]) {
+      h.shadowBlur = size * blur;
+      h.shadowColor = `rgba(18,7,2,${dark})`;
+      h.drawImage(sheets[type], (k % 4) * cell, Math.floor(k / 4) * cell, cell, cell, size / 2 - size * 4, size / 2, size, size);
+    }
+    shades.set(key, c);
+  }
+  const cos = Math.cos(rot) * dpr;
+  const sin = Math.sin(rot) * dpr;
+  g.globalCompositeOperation = 'source-atop';
+  g.setTransform(cos, sin, -sin, cos, x * dpr, (y + s * 0.035) * dpr);
+  g.drawImage(c, -s, -s, s * 2, s * 2);
+  g.globalCompositeOperation = 'source-over';
+  piece(g, dpr, type, k, x, y, s, rot, top ? '' : 'under');
 }
 
 // A copy thrown out of focus, for pieces far behind. Averages shifted copies, since Safari has no canvas blur.
@@ -134,7 +163,8 @@ export class Stage {
   resize() {
     this.w = Math.max(1, this.canvas.clientWidth);
     this.h = Math.max(1, this.canvas.clientHeight);
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Very large sharp screens get slightly fewer pixels, which keeps the motion smooth.
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.5e6 / (this.w * this.h))));
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.dirty = true;

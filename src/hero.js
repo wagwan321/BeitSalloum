@@ -75,7 +75,7 @@ export class Hero extends Stage {
     if (this.still || (!this.age && target > 0.05)) this.age = 99;
     if (this.age < 4) { this.age += Math.min(dt, 34) / 1000; this.dirty = true; }
     if (!this.still) {
-      const q = glide(this.q, target, dt, 0.4);
+      const q = glide(this.q, target, dt, 0.55);
       if (q === this.q && !this.dirty) return;
       this.q = q;
     } else if (!this.dirty) return;

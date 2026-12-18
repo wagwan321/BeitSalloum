@@ -16,9 +16,9 @@ const PRODUCTS = [
   ['walnut', 'Walnuts'], ['pecan', 'Pecans'], ['hazelnut', 'Hazelnuts'],
   ['apricot', 'Dried apricots'], ['kiwi', 'Dried kiwi'], ['chocolate', 'Hazelnut chocolates'],
 ];
-// scale: size of the falling pieces, matched to the photo in the scoop.
+// scale: size of the pieces falling behind the scoop. The ones in it are in src/heaps.js.
 const WORLDS = [
-  { name: 'nuts', scale: 1.1 }, { name: 'fruit', scale: 1.15 }, { name: 'chocolate', scale: 1.15 }, { name: 'coffee', scale: 1.25 },
+  { name: 'nuts', scale: 1.1 }, { name: 'fruit', scale: 1.15 }, { name: 'chocolate', scale: 1.15 }, { name: 'coffee', scale: 1.5 },
 ];
 /* --------------------------------------------- */
 
@@ -216,7 +216,7 @@ function scrollPieces(dt) {
   const w = through(worldsEl);
   const into = y - worldsEl.offsetTop;
   const k = clamp(into / lead);
-  enter = enter === null || calm || !w.seen ? k : glide(enter, k, dt, 1);
+  enter = enter === null || calm || !w.seen ? k : glide(enter, k, dt, 1.5);
   // The wall comes first, then the scoop, then the words.
   worldsPin.style.visibility = enter ? '' : 'hidden';
   worldsPin.style.opacity = smooth(0, 0.52, enter);
@@ -388,6 +388,7 @@ async function start() {
     await sc.load();
     scoop = watch(sc);
     scoopReady = true;
+    sc.prepareAll();
     document.documentElement.classList.add('ready');
     coffee = watch(coffeeStage());
     bagStage = watch(bagMaker());
@@ -406,6 +407,7 @@ async function start() {
       hero?.resize();
       hero?.build();
       scoop?.resize();
+      scoop?.prepareAll();
       if (!changed && isSmall()) return;
       if (coffee) { coffee.resize(); coffee.clear(); coffee.reset(); coffee.build(); }
       if (bagStage) { bagStage.resize(); bagStage.build(); bagStage.refill(); }

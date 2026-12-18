@@ -123,9 +123,9 @@ section, footer { position: relative; }
 .fallback { position: absolute; right: 5%; top: 30%; width: 48%; }
 .ready .fallback { display: none; }
 
-/* With the script running, the scoop scene waits on top of the opening and dissolves in: 90svh of scrolling. */
-.flow .hero { height: 400svh; }
-.flow .worlds { position: relative; z-index: 1; height: 590vh; margin-top: -190svh; pointer-events: none; scroll-margin-top: -140svh; }
+/* With the script running, the scoop scene waits on top of the opening and dissolves in: 45svh of scrolling. */
+.flow .hero { height: 275svh; min-height: 0; }
+.flow .worlds { position: relative; z-index: 1; height: 545vh; margin-top: -145svh; pointer-events: none; scroll-margin-top: -95svh; }
 .flow .worlds.in { pointer-events: auto; }
 
 /* Section introductions */
@@ -254,8 +254,8 @@ section, footer { position: relative; }
 
   .hero { height: 270svh; min-height: 1350px; }
   .worlds { height: 800vh; }
-  .flow .hero { height: 360svh; }
-  .flow .worlds { height: 620vh; scroll-margin-top: -144svh; }
+  .flow .hero { height: 260svh; }
+  .flow .worlds { height: 575vh; scroll-margin-top: -99svh; }
   .shelf { top: clamp(64px, 10svh, 88px); right: var(--gut); transform: none; }
   .names button { font-size: min(10vw, 5.4vh); line-height: 1.22; }
   .notes { margin-top: 12px; height: 5.2em; font-size: 1.02rem; width: auto; max-width: 32ch; }
