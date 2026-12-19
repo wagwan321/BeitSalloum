@@ -1,12 +1,11 @@
 // The scoop. Scrolling tips it, its contents slide out, and the next ones drop in.
 // p counts sections: 0 to 1 is nuts, 1 to 2 is dried fruits, and so on. Scrolling back runs it backwards.
 import { Stage, SIZE, piece, lies, distant, dice, clamp, smooth, mix, isSmall, loadImage } from './sprites.js';
-import HEAPS, { RIM } from './heaps.js';
+import HEAPS, { EDGE } from './heaps.js';
 
 const RATIO = 798 / 1500;
 // On the 1500 px drawing: everything except the front wall of the scoop, which hides what lies behind it.
-const FRONT = RIM.findIndex(([x]) => x === 907);
-const OPEN = [[-9000, 9000], [-9000, -9000], [9000, -9000], [9000, 235], ...RIM.slice(FRONT), [333, 9000]];
+const OPEN = [[-9000, 9000], [-9000, -9000], [9000, -9000], [9000, 250], ...EDGE, [130, 9000]];
 const SPAN = 0.8; // how much of a section each changeover takes
 const LEADERS = 26; // pieces that take their time falling in; the others drop quicker, between them
 
@@ -36,7 +35,7 @@ export class Scoop extends Stage {
       const lands = j / (pieces.length - 1);
       return {
         type: kinds[type], k, x, y, size: size / 1500, rot, top, lands, drop: Math.floor(j / every) !== Math.floor((j - 1) / every) ? 0.2 : 0.12,
-        spin: (r() - 0.5) * 5, dx: r() - 0.5, lip: [-0.45 + r() * 0.07, 0.13 + r() * 0.07],
+        spin: (r() - 0.5) * 5, dx: r() - 0.5, lip: [-0.425 + r() * 0.035, 0.165 + r() * 0.012],
         // The top ones by the handle leave first.
         pourKey: -x - lands * 0.45 + (r() - 0.5) * 0.12,
       };
@@ -144,7 +143,7 @@ export class Scoop extends Stage {
         const s = n.size * this.W;
         const [x, y] = this.place(at, ...n.lip);
         const yy = y + this.h * (0.2 * t + 0.8 * t * t);
-        if (yy < this.h + s) air.push([n.type, n.k, x + n.dx * this.W * 0.3 * t, yy, s, n.rot + at.a + n.spin * t]);
+        if (yy < this.h + s) air.push([n.type, n.k, x + n.dx * this.W * 0.14 * t, yy, s, n.rot + at.a + n.spin * 0.6 * t]);
       }
     }
     this.g.restore();

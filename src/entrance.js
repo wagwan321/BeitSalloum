@@ -1,4 +1,4 @@
-// The opening builds itself once: empty counter, the bag drops onto it, the words land, and then the nuts (hero.js).
+// The opening builds itself once: empty counter, the bag drops onto it, the words land. No nuts yet: those wait for the scroll (hero.js).
 // The flower only shows while a slow connection is still bringing the photos.
 // index.html decides whether it plays (class "enter"); without it, or if anything fails, the page is simply there.
 import { cover, loadImage } from './sprites.js';

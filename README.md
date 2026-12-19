@@ -22,8 +22,8 @@ Hours and phone also appear as text in `index.html`. After editing anything in `
 
 Everything that falls is a cut-out photo, not a 3D model.
 
-- `src/entrance.js`: how the opening builds itself: empty counter, bag, words, then the nuts. The flower shows only while a slow connection loads the photos. `empty-*.webp` is the counter without the bag and `bag-*.webp` the bag's outline, both matching `room-*.webp`.
-- `src/hero.js`: the opening. Nuts drop in once when the page opens, then fall into the bag as you scroll, and rise again if you scroll back.
+- `src/entrance.js`: how the opening builds itself: empty counter, bag, words, and no nuts yet. The flower shows only while a slow connection loads the photos. `empty-*.webp` is the counter without the bag and `bag-*.webp` the bag's outline, both matching `room-*.webp`.
+- `src/hero.js`: the opening. No nuts until the visitor scrolls; then they fall into the bag, a few bounce off its rim onto the counter, and they rise again if you scroll back.
 - `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
 - `src/heaps.js`: which nut lies where in each full scoop. Every piece in `assets/img/cut` is a whole cut-out photo, and the one that falls is the one that stays.
 - `src/pile.js`: physics for the coffee dispensers and the bag.
