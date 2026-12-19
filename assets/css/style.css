@@ -126,7 +126,7 @@ section, footer { position: relative; }
 
 /* With the script running, the scoop scene waits on top of the opening and dissolves in: 45svh of scrolling. */
 .flow .hero { height: 275svh; min-height: 0; }
-.flow .worlds { position: relative; z-index: 1; height: 545vh; margin-top: -145svh; pointer-events: none; scroll-margin-top: -95svh; }
+.flow .worlds { position: relative; z-index: 1; height: 295svh; margin-top: -145svh; pointer-events: none; scroll-margin-top: -46svh; }
 .flow .worlds.in { pointer-events: auto; }
 
 /* Section introductions */
@@ -256,7 +256,6 @@ section, footer { position: relative; }
   .hero { height: 270svh; min-height: 1350px; }
   .worlds { height: 800vh; }
   .flow .hero { height: 260svh; }
-  .flow .worlds { height: 435vh; scroll-margin-top: -99svh; }
   .shelf { top: clamp(64px, 10svh, 88px); right: var(--gut); transform: none; }
   /* One product at a time: small names to choose from, one large name, and the scoop held close. */
   .names { display: flex; justify-content: space-between; max-width: 24rem; }

@@ -1,8 +1,9 @@
-import { loadSprites, clamp, smooth, glide, isSmall, cover } from './sprites.js';
+import { loadSprites, clamp, mix, smooth, glide, isSmall, cover } from './sprites.js';
 import { Hero } from './hero.js';
 import { Scoop } from './scoop.js';
 import { Pile, box } from './pile.js';
 import { pace } from './pace.js';
+import { stepper } from './steps.js';
 import { entrance } from './entrance.js';
 
 /* ---------- Shop details: edit here ---------- */
@@ -155,7 +156,6 @@ renderOrder();
 
 /* ---------- Scroll-linked pieces ---------- */
 
-const UNITS = WORLDS.length - 0.4; // the last one needs no changeover after it
 const FULL = 0.42; // where in each product the scoop stands full
 const heroEl = $('.hero');
 const heroCopy = $('.hero-copy');
@@ -179,41 +179,37 @@ const through = (el) => {
 };
 
 // The opening and the scoop share the screen for a while: the first dissolves into the second without the page sliding.
-// run: scroll the opening takes. lead: scroll the dissolve takes. rest: scroll for the four products.
-// After that the full coffee scoop stays for 0.4 of a screen.
+// run: scroll the opening takes. lead: scroll the dissolve takes. After that come the four stops, one per product.
 const handover = () => {
   const run = worldsEl.offsetTop - heroEl.offsetTop;
-  const lead = Math.max(1, heroEl.offsetHeight - run - window.innerHeight);
-  return { run, lead, rest: worldsEl.offsetHeight - window.innerHeight * 1.4 - lead };
+  return { run, lead: Math.max(1, heroEl.offsetHeight - run - worldsPin.offsetHeight) };
 };
+// Measured now and then, not on every frame.
+let measured = null;
+let measuredAt = 0;
+window.addEventListener('resize', () => { measured = null; });
+const stops = () => {
+  if (measured && performance.now() - measuredAt < 500) return measured;
+  measuredAt = performance.now();
+  const from = worldsEl.offsetTop + handover().lead + 2;
+  const to = worldsEl.offsetTop + worldsEl.offsetHeight - worldsPin.offsetHeight - 4;
+  measured = WORLDS.map((_, i) => Math.round(mix(from, to, i / (WORLDS.length - 1))));
+  return measured;
+};
+const steps = stepper(stops, [header, heroEl, worldsEl], () => calm || worldP === null || steps.index() + FULL - worldP < (worldP < 0.2 ? 0.5 : 0.3) && worldP - steps.index() - FULL < 0.3);
 
-names.forEach((li, i) => $('button', li).addEventListener('click', () => {
-  const { lead, rest } = handover();
-  const at = isSmall() ? (i + 0.5) / WORLDS.length : (i + 0.5) / UNITS;
-  window.scrollTo({ top: worldsEl.offsetTop + lead + at * rest, behavior: calm ? 'auto' : 'smooth' });
-}));
-// On phones a sideways swipe also goes to the next or previous one.
-let touch = null;
-worldsEl.addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-worldsEl.addEventListener('touchend', (e) => {
-  if (!touch || !isSmall()) return;
-  const dx = e.changedTouches[0].clientX - touch[0];
-  const dy = e.changedTouches[0].clientY - touch[1];
-  touch = null;
-  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.6) names[current - Math.sign(dx)]?.firstElementChild.click();
-}, { passive: true });
+names.forEach((li, i) => $('button', li).addEventListener('click', () => steps.to(i)));
 
 let lastY = window.scrollY;
 let worldP = null;
 let drift = 0; // follows the scroll directly, for the pieces behind the scoop
-let behind = 0; // products the scoop still has to show before it catches up with the scroll
 let heroQ = 0;
 let current = -1;
 let scoopReady = false;
 
 function scrollPieces(dt) {
   const y = window.scrollY;
-  const { run, lead, rest } = handover();
+  const { run, lead } = handover();
   heroQ = clamp((y - heroEl.offsetTop) / run);
   // On phones the words scroll off as usual, clearing the way for the nuts.
   const lift = isSmall() && !calm ? heroQ : 0;
@@ -238,25 +234,19 @@ function scrollPieces(dt) {
   scoopCanvas.style.transform = scene < 1 ? `translateY(${(1 - scene) * 7}%)` : '';
   shelf.style.opacity = smooth(0.5, 0.95, enter);
   worldsEl.classList.toggle('in', enter > 0.6);
-  const small = isSmall();
+  // The scoop plays from one full scoop to the next at its own pace, so it never stops half poured.
   const last = WORLDS.length - 1;
-  let target = clamp(((into - lead) / rest) * UNITS, -1, UNITS - 0.001);
-  // Phones: every stretch of scrolling belongs to one product, and the scoop plays from full to full at its own pace.
-  // It never stops half poured, wherever the finger stops.
-  if (small) target = enter < 0.5 ? -0.62 : clamp(Math.floor(((into - lead) / rest) * WORLDS.length), 0, last) + FULL;
-  // Each product gets well over a second, however hard you scroll. Further behind, or already past the section, it catches up quicker.
-  let speed = 0.72 * Math.max(1, (target - worldP) ** 2);
-  if (small) {
-    const f = worldP - Math.floor(worldP);
-    // Nothing moves between a full scoop and the next pour, so that stretch is skipped quickly.
-    speed = (worldP < 0.2 ? 0.4 : f > FULL - 0.02 && f < 0.64 ? 3 : 0.5) * Math.max(1, Math.abs(target - worldP) * 1.3);
-  }
-  worldP = worldP === null || calm || !w.seen ? target : glide(worldP, target, dt, speed * (w.p > 1 ? 3 : 1));
-  const flow = clamp((into - lead) / rest, -0.4, 1.2) * UNITS;
-  drift = small ? (calm ? target : glide(drift, flow, dt, 1.6)) : worldP;
-  behind = into > lead && w.p < 1 ? Math.abs(target - worldP) : 0;
-  // On phones the name changes as the pour begins.
-  const i = clamp(Math.floor(small ? worldP + 0.32 : worldP), 0, last);
+  const at = steps.index();
+  const target = enter < 0.5 ? -0.62 : at + FULL;
+  const f = worldP - Math.floor(worldP);
+  // Nothing moves between a full scoop and the next pour, so that stretch is skipped quickly.
+  const speed = (worldP < 0.2 ? 0.42 : f > FULL - 0.02 && f < 0.64 ? 3 : 0.58) * Math.max(1, Math.abs(target - worldP) * 1.3);
+  worldP = worldP === null || calm || !w.seen ? target : glide(worldP, target, dt, speed);
+  // The pieces behind the scoop move on with every step.
+  const flow = into < lead ? Math.max(-1, into / lead - 1) * 0.6 : at;
+  drift = calm ? at : glide(drift, flow, dt, 0.8);
+  // The name changes early in each changeover, in both directions.
+  const i = clamp(target < worldP ? Math.ceil(worldP - 1.24) : Math.floor(worldP + 0.32), 0, last);
   if (i !== current) {
     current = i;
     names.forEach((el, k) => el.classList.toggle('on', k === i));
@@ -444,20 +434,18 @@ async function start() {
 
   // Scenes that play with the scroll keep hard scrolling in check; the rest of the page may go twice as fast.
   const scenes = [heroEl, worldsEl, $('.coffee'), giftEl];
-  const steer = calm ? () => {} : pace(() => {
+  const steer = pace(() => {
     const mid = window.innerHeight / 2;
     const playing = scenes.some((e) => { const r = e.getBoundingClientRect(); return r.top < mid && r.bottom > mid; });
-    // The scoop section is short: scroll freely, and the page only waits when the scoop falls behind.
-    const r = worldsEl.getBoundingClientRect();
-    if (r.top < -handover().lead && r.bottom > mid) return window.innerHeight * clamp(2 - behind * 2, 0.25, 1.9);
     return window.innerHeight * (playing ? 0.95 : 1.9);
-  });
+  }, steps, calm);
 
   let last = performance.now();
   const frame = (t) => {
     const dt = Math.min(t - last, 100);
     last = t;
     steer(dt);
+    steps.tick();
     scrollPieces(dt);
     if (hero?.visible) hero.tick(dt, heroQ);
     if (scoop?.visible) scoop.tick(dt, worldP, drift);

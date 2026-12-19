@@ -24,12 +24,13 @@ Everything that falls is a cut-out photo, not a 3D model.
 
 - `src/entrance.js`: how the opening builds itself: empty counter, bag, words, and no nuts yet. The flower shows only while a slow connection loads the photos. `empty-*.webp` is the counter without the bag and `bag-*.webp` the bag's outline, both matching `room-*.webp`.
 - `src/hero.js`: the opening. No nuts until the visitor scrolls; then they fall into the bag, a few bounce off its rim onto the counter, and they rise again if you scroll back.
-- `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. On phones it is larger, each stretch of scrolling belongs to one product, and every pour plays to the end by itself; a sideways swipe or a tap on a name works too. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
+- `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee. One scroll is one product, and every pour plays to the end. On phones the scoop is larger. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
+- `src/steps.js`: makes every scroll, swipe or arrow key in the scoop section move exactly one product, however hard it was.
 - `src/heaps.js`: which nut lies where in each full scoop. Every piece in `assets/img/cut` is a whole cut-out photo, and the one that falls is the one that stays.
 - `src/pile.js`: physics for the coffee dispensers and the bag.
 - `src/sprites.js`: loads the cut-outs and draws them. `cut/fall.webp` is the sharper set used only by the opening.
 
-Pace: the heights of `.hero`, `.worlds`, `.coffee::after` and `.gift` in `assets/css/style.css` set how much scrolling each animation takes. Taller is slower. `src/pace.js` leaves a normal mouse or trackpad scroll alone and slows down hard scrolling; `WINDOW` and the speeds at the end of `src/main.js` tune it.
+Pace: the heights of `.hero`, `.worlds`, `.coffee::after` and `.gift` in `assets/css/style.css` set how much scrolling each animation takes. Taller is slower. In `.worlds` that only counts for the fade before the first product. `src/pace.js` leaves a normal mouse or trackpad scroll alone and slows down hard scrolling; `WINDOW` and the speeds at the end of `src/main.js` tune it.
 `glide()` in `src/sprites.js` sets how closely they follow a fast flick.
 
 Image files ending in `-s` are half size, for phones.
