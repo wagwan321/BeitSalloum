@@ -27,7 +27,7 @@ Everything that falls is a cut-out photo, not a 3D model.
 - `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
 - `src/heaps.js`: which nut lies where in each full scoop. Every piece in `assets/img/cut` is a whole cut-out photo, and the one that falls is the one that stays.
 - `src/pile.js`: physics for the coffee dispensers and the bag.
-- `src/sprites.js`: loads the cut-outs and draws them.
+- `src/sprites.js`: loads the cut-outs and draws them. `cut/fall.webp` is the sharper set used only by the opening.
 
 Pace: the heights of `.hero`, `.worlds`, `.coffee::after` and `.gift` in `assets/css/style.css` set how much scrolling each animation takes. Taller is slower. `src/pace.js` leaves a normal mouse or trackpad scroll alone and slows down hard scrolling; `WINDOW` and the speeds at the end of `src/main.js` tune it.
 `glide()` in `src/sprites.js` sets how closely they follow a fast flick.

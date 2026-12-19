@@ -365,7 +365,8 @@ function bagMaker() {
 
 function watch(stage) {
   stages.push(stage);
-  new IntersectionObserver(([e]) => {
+  new IntersectionObserver((all) => {
+    const e = all.at(-1); // the latest news, when a busy phone delivers several at once
     stage.visible = e.isIntersecting;
     if (e.isIntersecting) stage.wake?.();
   }, { rootMargin: '8% 0px' }).observe(stage.canvas);

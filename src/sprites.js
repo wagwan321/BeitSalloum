@@ -1,5 +1,5 @@
 // Photo cut-outs. Each sheet in assets/img/cut holds twelve real pieces, 4 across and 3 down.
-// Files ending in -s are half size, for phones.
+// Files ending in -s are half size, for phones. fall.webp is the opening's own sharp set, see hero.js.
 const CELL = 240;
 const PAD = 1.3; // room around a piece for its contact shadow
 
@@ -38,14 +38,22 @@ export function dice(seed) {
   };
 }
 
-export const loadImage = async (src) => {
-  const i = new Image();
-  i.src = src;
-  await i.decode();
-  return i;
+// A weak connection can drop a picture, and one missing picture would stop the whole animation, so it is tried again.
+export const loadImage = async (src, tries = 4) => {
+  for (let n = 1; ; n++) {
+    const i = new Image();
+    i.src = n > 1 ? `${src}?${n}` : src;
+    try {
+      await i.decode();
+      return i;
+    } catch (err) {
+      if (n === tries) throw err;
+      await new Promise((r) => { setTimeout(r, 400 * n); });
+    }
+  }
 };
 
-export const loadSprites = () => Promise.all(Object.keys(SIZE).map(async (t) => { sheets[t] = await loadImage(`assets/img/cut/${t}${isSmall() ? '-s' : ''}.webp`); }));
+export const loadSprites = () => Promise.all([...Object.keys(SIZE), 'fall'].map(async (t) => { sheets[t] = await loadImage(`assets/img/cut/${t}${isSmall() && t !== 'fall' ? '-s' : ''}.webp`); }));
 
 // Ready-made copies at a few sizes keep small pieces sharp and drawing cheap.
 function stamp(type, k, px, soft) {
@@ -153,8 +161,10 @@ export function lying(type, k) {
 }
 
 export class Stage {
-  constructor(canvas) {
+  // finest: most pixels drawn per CSS pixel.
+  constructor(canvas, finest = 2) {
     this.canvas = canvas;
+    this.finest = finest;
     this.g = canvas.getContext('2d');
     this.visible = false;
     this.resize();
@@ -164,7 +174,7 @@ export class Stage {
     this.w = Math.max(1, this.canvas.clientWidth);
     this.h = Math.max(1, this.canvas.clientHeight);
     // Very large sharp screens get slightly fewer pixels, which keeps the motion smooth.
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4.5e6 / (this.w * this.h))));
+    this.dpr = Math.min(window.devicePixelRatio || 1, this.finest, Math.max(1, Math.sqrt(4.5e6 / (this.w * this.h))));
     this.canvas.width = Math.round(this.w * this.dpr);
     this.canvas.height = Math.round(this.h * this.dpr);
     this.dirty = true;
