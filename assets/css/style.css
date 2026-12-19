@@ -120,6 +120,7 @@ section, footer { position: relative; }
 .notes { position: relative; margin-top: clamp(18px, 3.4vh, 36px); height: 6.4em; width: min(30ch, 33vw); font-size: 1.1rem; font-weight: 400; }
 .notes p { position: absolute; inset: 0 0 auto; opacity: 0; visibility: hidden; transition: opacity .45s, visibility .45s; }
 .notes .on { opacity: 1; visibility: visible; }
+.notes b { display: none; }
 .fallback { position: absolute; right: 5%; top: 30%; width: 48%; }
 .ready .fallback { display: none; }
 
@@ -255,11 +256,18 @@ section, footer { position: relative; }
   .hero { height: 270svh; min-height: 1350px; }
   .worlds { height: 800vh; }
   .flow .hero { height: 260svh; }
-  .flow .worlds { height: 575vh; scroll-margin-top: -99svh; }
+  .flow .worlds { height: 435vh; scroll-margin-top: -99svh; }
   .shelf { top: clamp(64px, 10svh, 88px); right: var(--gut); transform: none; }
-  .names button { font-size: min(10vw, 5.4vh); line-height: 1.22; }
-  .notes { margin-top: 12px; height: 5.2em; font-size: 1.02rem; width: auto; max-width: 32ch; }
-  .fallback { width: 88%; right: 2%; top: 54%; }
+  /* One product at a time: small names to choose from, one large name, and the scoop held close. */
+  .names { display: flex; justify-content: space-between; max-width: 24rem; }
+  .names button { padding: 12px 0; font: 400 min(1rem, 4.1vw)/1.25 var(--body); white-space: nowrap; letter-spacing: 0; opacity: .72; }
+  .names button::after { content: ''; display: block; height: 1px; margin-top: 4px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .45s; }
+  .names .on button::after { transform: none; }
+  .notes { margin-top: clamp(4px, 1.2svh, 14px); height: auto; min-height: 7.6em; font-size: 1.02rem; width: auto; max-width: 32ch; }
+  .notes p { transition: opacity .14s, visibility .14s; }
+  .notes .on { transition: opacity .4s .16s, visibility .4s .16s; }
+  .notes b { display: block; margin-bottom: 8px; font: 400 min(15.5vw, 8.6svh)/1.05 var(--display); letter-spacing: -.015em; white-space: nowrap; }
+  .fallback { width: 126%; max-width: none; right: auto; left: -12%; top: 48%; }
 
   .intro { flex-direction: column; align-items: flex-start; }
   .wall { aspect-ratio: auto; height: 68vh; height: 68svh; }

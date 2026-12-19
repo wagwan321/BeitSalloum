@@ -1,5 +1,7 @@
 // The scoop. Scrolling tips it, its contents slide out, and the next ones drop in.
 // p counts sections: 0 to 1 is nuts, 1 to 2 is dried fruits, and so on. Scrolling back runs it backwards.
+// On phones the scoop is held much closer, with its handle running off the screen, and p moves from one full
+// scoop to the next by itself (main.js).
 import { Stage, SIZE, piece, lies, distant, dice, clamp, smooth, mix, isSmall, loadImage } from './sprites.js';
 import HEAPS, { EDGE } from './heaps.js';
 
@@ -11,7 +13,7 @@ const LEADERS = 26; // pieces that take their time falling in; the others drop q
 
 export class Scoop extends Stage {
   constructor(canvas, worlds, still) {
-    super(canvas);
+    super(canvas, isSmall() ? 2.5 : 2);
     this.still = still;
     this.p = null;
     this.worlds = worlds.map((w, i) => this.prepare(w, i));
@@ -19,8 +21,7 @@ export class Scoop extends Stage {
   }
 
   async load() {
-    const size = isSmall() ? '-s' : '';
-    this.empty = await loadImage(`assets/img/scoop-empty${size}.webp`);
+    this.empty = await loadImage('assets/img/scoop-empty.webp');
     this.dirty = true;
   }
 
@@ -82,18 +83,21 @@ export class Scoop extends Stage {
     super.resize();
     this.kept = [];
     const small = isSmall();
-    this.W = small ? Math.min(this.w * 0.86, this.h * 0.4) : Math.min(this.w * 0.52, this.h * 0.95, 900);
-    this.cx = this.w * (small ? 0.53 : 0.7);
-    this.cy = this.h * (small ? 0.67 : 0.52);
-    this.unit = this.W * 0.067;
+    this.small = small;
     // On phones the words are above the scoop, so pieces appear just below them.
     const top = this.canvas.getBoundingClientRect().top;
     this.from = small ? Math.max(...[...document.querySelectorAll('.notes p')].map((e) => e.getBoundingClientRect().bottom)) - top : null;
+    const room = this.h - this.from;
+    this.W = small ? Math.min(this.w * 1.26, room * 1.12) : Math.min(this.w * 0.52, this.h * 0.95, 900);
+    this.cx = small ? this.w * 0.035 + this.W * 0.455 : this.w * 0.7;
+    this.cy = small ? this.from + room * 0.52 : this.h * 0.52;
+    this.unit = small ? this.w * 0.058 : this.W * 0.067;
   }
 
   // u runs 0 to 1 across a changeover.
   pose(u) {
     const t = smooth(0.06, 0.3, u) - smooth(0.46, 0.64, u);
+    if (this.small) return { a: -0.05 - t * 0.66, x: this.cx + t * this.W * 0.02, y: this.cy - t * this.W * 0.1 };
     return { a: -0.05 - t * 0.92, x: this.cx + t * this.W * 0.04, y: this.cy - t * this.W * 0.05 };
   }
 
@@ -206,9 +210,11 @@ export class Scoop extends Stage {
     this.g.drawImage(...this.full(i));
   }
 
-  tick(dt, p) {
-    if (!this.empty || (p === this.p && !this.dirty)) return;
+  // drift: what moves the pieces behind the scoop.
+  tick(dt, p, drift = p) {
+    if (!this.empty || (p === this.p && drift === this.drift && !this.dirty)) return;
     this.p = p;
+    this.drift = drift;
     this.dirty = false;
     this.clean();
     const { g, dpr } = this;
@@ -226,7 +232,7 @@ export class Scoop extends Stage {
     // The first time round there is nothing to tip out.
     const pose = this.pose(b === 0 ? 1 : u);
     const air = [];
-    this.back(p);
+    this.back(drift);
     if (u > 0.965) { this.show(b); return; }
     this.scoop(pose);
     if (b > 0) this.pour(this.worlds[b - 1], u, pose, air);

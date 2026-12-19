@@ -24,7 +24,7 @@ Everything that falls is a cut-out photo, not a 3D model.
 
 - `src/entrance.js`: how the opening builds itself: empty counter, bag, words, and no nuts yet. The flower shows only while a slow connection loads the photos. `empty-*.webp` is the counter without the bag and `bag-*.webp` the bag's outline, both matching `room-*.webp`.
 - `src/hero.js`: the opening. No nuts until the visitor scrolls; then they fall into the bag, a few bounce off its rim onto the counter, and they rise again if you scroll back.
-- `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
+- `src/scoop.js`: the brass scoop for nuts, dried fruits, chocolates and coffee, also tied to the scroll. On phones it is larger, each stretch of scrolling belongs to one product, and every pour plays to the end by itself; a sideways swipe or a tap on a name works too. `scatter()` sets the soft pieces falling behind it: how many, how big, how fast.
 - `src/heaps.js`: which nut lies where in each full scoop. Every piece in `assets/img/cut` is a whole cut-out photo, and the one that falls is the one that stays.
 - `src/pile.js`: physics for the coffee dispensers and the bag.
 - `src/sprites.js`: loads the cut-outs and draws them. `cut/fall.webp` is the sharper set used only by the opening.
